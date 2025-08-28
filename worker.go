@@ -4,14 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"runtime/debug"
+	"time"
+
 	"github.com/google/uuid"
 	"github.com/nats-io/nats.go"
 	"github.com/nbs-go/errx"
 	"github.com/nbs-go/nlogger/v2"
 	logContext "github.com/nbs-go/nlogger/v2/context"
 	logOption "github.com/nbs-go/nlogger/v2/option"
-	"runtime/debug"
-	"time"
 )
 
 // Worker is a Queue Messaging adapter implemented using NATS
@@ -170,6 +171,7 @@ func (w *Worker) SubscribeMsg(topic string, handler SubscriberHandlerFunc) error
 		// Capture publishId from message header
 		pubId := msg.Header.Get(HeaderPublishId)
 		ctx = context.WithValue(ctx, ContextPublishId, pubId)
+		ctx = context.WithValue(ctx, logContext.RequestIdKey, pubId)
 		w.log.Tracef("Received message for Subscription. Topic=%s PublishId=%s", topic, pubId)
 
 		w.callSubHandler(handler, ctx, msg)
